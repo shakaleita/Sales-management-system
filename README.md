@@ -1,5 +1,11 @@
 # Sales Management System
 
+<!-- DS9-discovery -->
+**Sales and order management system in C# — source code, local demo and automated tests.**
+
+Order lifecycle, invoice-style totals, partial payment records and overpayment rejection using synthetic data. Includes a browser workspace, terminal mode and guided engineering tour. A focused learning and portfolio project, not a production management system.
+<!-- /DS9-discovery -->
+
 <!-- DS9-tour-intro -->
 **A payment should reconcile with the outstanding order balance.**
 
