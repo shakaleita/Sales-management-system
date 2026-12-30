@@ -1,5 +1,7 @@
 # Sales Management System
 
+[العربية](README.ar.md) · English edition
+
 <!-- DS9-discovery -->
 **Sales and order management system in C# — source code, local demo and automated tests.**
 
