@@ -1,25 +1,92 @@
 # Sales Management System
 
-**Digital Solution 9 | .NET Engineering Lab**
+**Digital Solution 9 / .NET 10 Local Workspace**
 
-[DS9 website](https://digitalsolution9.com/) · [Engineering portfolio](https://github.com/shakaleita)
+[DS9](https://digitalsolution9.com/) · [Engineering portfolio](https://digitalsolution9.com/portfolio/dotnet-engineering/) · [Build and security checks](https://github.com/shakaleita/Sales-management-system/actions)
 
-## Order lifecycle and partial payment reconciliation
+![Domain checks](https://github.com/shakaleita/Sales-management-system/actions/workflows/domain-checks.yml/badge.svg) ![Local application checks](https://github.com/shakaleita/Sales-management-system/actions/workflows/local-app.yml/badge.svg)
 
-Independent C# domain-core modernization example. The archived C# application remains separate pending security, dependency and redistribution review. This is a focused engineering module, not a complete application.
+## Overview
 
-| Component | Purpose |
-| --- | --- |
-| `src/DS9.Domain` | Explicit domain invariants and validation |
-| `tests/DS9.Domain.Checks` | Executable positive and negative regression checks |
-| `docs/ENGINEERING.md` | Design boundaries and migration plan |
+An independently implemented C# local application for a focused sales management system workflow. Includes a responsive browser workspace, a terminal interface, explicit business-rule validation, an operation journal and automated regression checks. It runs without an external database or third-party NuGet packages.
 
-## Build and verify
+**Release scope:** a single-user, synthetic-data demonstration, not a complete migration of the archived application or a production service.
 
-Requires .NET 10 SDK. No database, secrets or third-party NuGet dependencies.
+## Quick start
+
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Git. From PowerShell or a terminal:
 
 ```bash
-dotnet run --configuration Release --project tests/DS9.Domain.Checks/DS9.Domain.Checks.csproj
+git clone https://github.com/shakaleita/Sales-management-system.git
+cd Sales-management-system
+dotnet run --file app/DS9.cs -- --web
 ```
 
-GitHub Actions runs the same executable on pushes and pull requests. See the Actions tab for actual results. Synthetic data only; no production-readiness claims.
+Open the **127.0.0.1** address printed in the terminal, copy the temporary access key into the browser login form, and use the operation cards. The key changes each launch. Keep the terminal open; Ctrl+C stops the server. If a stale form is rejected, return to the root page and unlock again.
+
+For a terminal-only session:
+
+```bash
+dotnet run --file app/DS9.cs
+```
+
+Type `help`, then enter one command at a time. Type `exit` to quit.
+
+## Example workflow
+
+Start with a fresh local workspace and use synthetic identifiers only. Dates are ISO format; timestamps are UTC; amounts use a decimal point.
+
+```text
+create|O1
+add|O1|2|49.95
+confirm|O1
+pay|O1|P1|40
+status|O1
+```
+
+Expected query result: **Confirmed | 59.90 GBP outstanding**.
+
+### Supported operations
+
+- `create|order`
+- `add|order|quantity|price`
+- `confirm|order`
+- `pay|order|reference|amount`
+- `cancel|order`
+- `status|order`
+
+## Storage and recovery
+
+The application writes to the operating system's LocalApplicationData directory, under `DigitalSolution9/sales-management/journal-v1.json`. The exact directory is shown on startup. A process-exclusive file lock prevents simultaneous application sessions. Valid mutations are recorded before success is reported; the journal is replayed on launch. Local storage is bounded to 2,000 operations and 2 MB.
+
+Stop the application before copying the journal to a private backup directory or restoring a backup. The journal is plaintext, not a database, not cryptographically tamper-evident, and not guaranteed to survive every power-loss scenario. Use a private OS account and a trusted local filesystem. Do not enter, upload, share or commit real records. No automatic backup rotation is provided.
+
+## Verify
+
+```bash
+dotnet run --project tests/DS9.Domain.Checks/DS9.Domain.Checks.csproj
+dotnet run --file app/DS9.cs -- --self-test
+dotnet run --file app/DS9.cs -- --web-self-test
+```
+
+The workflows run domain checks and local application checks on Windows/Linux, including restart replay, rejected mutation, temporary access keys, host/origin restrictions and stale-form rejection. Refer to Actions for the actual result of the selected commit.
+
+## Security boundaries
+
+- Browser service binds to IPv4 loopback on an OS-assigned port; no external listener is intended. Never expose it via a proxy, port forwarding or public hosting.
+- A random per-run access key is required before reading workspace operations or applying commands. Requests enforce loopback, exact host/port and origin restrictions; stale forms are rejected.
+- Responses use no-store, framing restrictions and a restrictive content security policy. Dynamic text is HTML-encoded. Inputs and storage size are bounded.
+- OS user isolation only; this is not multi-user identity, role-based authorization or an encrypted medical/financial/biometric records system.
+- No production, clinical, regulatory, payment-gateway or biometric-device claims. Report suspected vulnerabilities privately through DS9; do not publish credentials or personal records in issues.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `app/DS9.cs` | Local browser and terminal application |
+| `src/DS9.Domain/` | Domain invariants |
+| `tests/DS9.Domain.Checks/` | Domain regression executable |
+| `docs/ENGINEERING.md` | Original domain-layer decisions |
+| `.github/workflows/` | Automated verification |
+
+The original archived source remains separate pending redistribution-rights, dependency and security review. This new implementation does not claim authorship of the original archive or include its data, binaries or assets.
